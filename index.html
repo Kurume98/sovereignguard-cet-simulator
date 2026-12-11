@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23081222'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='14' fill='%23c89b3c'%3EEI%3C/text%3E%3C/svg%3E" />
+<title>ELARIONIntelligence · Interactive Pre-Execution &amp; CET Simulator (OTAPEFI / PreCEFI)</title>
+<style>
+  :root {
+    --bg: #07101f;
+    --panel: #0d1a2e;
+    --panel-2: #12233d;
+    --border: #203656;
+    --text: #e6edf7;
+    --muted: #93a7c2;
+    --gold: #d4a644;
+    --gold-dim: rgba(212, 166, 68, 0.16);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.15);
+    --amber: #f59e0b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Compact Header */
+  .topbar {
+    background: rgba(7, 16, 31, 0.96);
+    border-bottom: 1px solid rgba(212, 166, 68, 0.35);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #dfba63, #9f7521);
+    color: #07101f;
+    font-weight: 900;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: #fff;
+  }
+
+  .brand-meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .brand-meta a {
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .brand-meta a:hover { text-decoration: underline; }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn:hover { border-color: var(--gold); color: #fff; }
+
+  .btn-gold {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #07101f;
+  }
+
+  .btn-gold:hover { background: #e3b856; color: #07101f; }
+
+  /* Compact Workspace Shell */
+  .shell {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 16px 18px 26px;
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 16px;
+  }
+
+  .kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .card-h {
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  /* Left Control Column */
+  .preset-list {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .preset-btn {
+    text-align: left;
+    background: var(--panel-2);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .preset-btn:hover { border-color: #486b99; }
+
+  .preset-btn.active {
+    border-color: var(--gold);
+    background: rgba(212, 166, 68, 0.1);
+  }
+
+  .preset-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .preset-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .preset-tag {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+
+  .tag-ok { background: var(--green-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+  .tag-deny { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+  .preset-sub {
+    font-size: 11.2px;
+    color: var(--muted);
+  }
+
+  /* Live Condition Toggles */
+  .toggle-group {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-bottom: 14px;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(32, 54, 86, 0.55);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-label { color: #dbe6f5; font-weight: 600; }
+  .toggle-hint { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
+
+  .toggle-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--red);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .run-btn {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 9px;
+    border: none;
+    background: linear-gradient(135deg, #dfb452, #b38322);
+    color: #07101f;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+
+  .run-btn:hover { filter: brightness(1.06); }
+  .run-btn:active { transform: scale(0.99); }
+
+  .mini-context {
+    margin-top: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 11.2px;
+    color: var(--muted);
+  }
+
+  .mini-context strong { color: #dbe6f5; }
+
+  /* Right Simulation Stage */
+  .right-col {
+    display: grid;
+    gap: 14px;
+  }
+
+  /* Summary Verdict Ribbon */
+  .ribbon {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    align-items: center;
+  }
+
+  .rib-label {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .rib-val {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    font-family: var(--mono);
+  }
+
+  .rib-val.ok { color: #34d399; }
+  .rib-val.deny { color: #f87171; }
+  .rib-val.gold { color: var(--gold); }
+
+  /* 4-Gate Pipeline Bar */
+  .gates-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .gate-box {
+    background: var(--panel-2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .gate-box.running {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(212, 166, 68, 0.22);
+  }
+
+  .gate-box.pass { border-color: rgba(16, 185, 129, 0.55); }
+  .gate-box.fail { border-color: rgba(239, 68, 68, 0.75); background: rgba(239, 68, 68, 0.08); }
+  .gate-box.skip { opacity: 0.55; }
+
+  .gate-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+
+  .gate-num {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.8px;
+  }
+
+  .gate-state {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+
+  .st-pass { background: var(--green-bg); color: #6ee7b7; }
+  .st-fail { background: var(--red-bg); color: #fca5a5; }
+  .st-skip { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+  .st-run  { background: var(--gold-dim); color: var(--gold); }
+
+  .gate-name {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+
+  .gate-note {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  /* Output Inspector Tabs */
+  .tabs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--muted);
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #07101f;
+  }
+
+  .json-toggle {
+    font-size: 11.5px;
+    color: var(--gold);
+    background: transparent;
+    border: 1px solid rgba(212, 166, 68, 0.4);
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .json-toggle:hover { background: var(--gold-dim); }
+
+  /* CET Grid */
+  .cet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+    margin-bottom: 11px;
+  }
+
+  .cet-cell {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+
+  .cet-k {
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .cet-v {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #f8fafc;
+    word-break: break-word;
+  }
+
+  .cet-v.ok { color: #34d399; font-weight: 700; }
+  .cet-v.deny { color: #f87171; font-weight: 700; }
+  .cet-v.gold { color: var(--gold); font-weight: 700; }
+
+  .cet-banner {
+    background: rgba(212, 166, 68, 0.09);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 7px 7px 0;
+    padding: 9px 12px;
+    font-size: 12px;
+    color: #e6edf7;
+  }
+
+  .raw-json {
+    background: #040a14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #93c5fd;
+    overflow-x: auto;
+    line-height: 1.5;
+    white-space: pre;
+  }
+
+  /* Why-Log */
+  .why-box {
+    display: grid;
+    gap: 8px;
+  }
+
+  .why-verdict {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .why-verdict.ok { background: var(--green-bg); border: 1px solid rgba(16, 185, 129, 0.4); color: #d1fae5; }
+  .why-verdict.deny { background: var(--red-bg); border: 1px solid rgba(239, 68, 68, 0.4); color: #fee2e2; }
+
+  .why-row {
+    display: flex;
+    gap: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .why-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    min-width: 108px;
+    flex-shrink: 0;
+  }
+
+  .why-tag.ok { color: #34d399; }
+  .why-tag.deny { color: #f87171; }
+  .why-tag.skip { color: #94a3b8; }
+
+  /* Audit Table */
+  .audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11.3px;
+  }
+
+  .audit-table th {
+    text-align: left;
+    background: var(--panel-2);
+    color: var(--gold);
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .audit-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid rgba(32, 54, 86, 0.65);
+    vertical-align: top;
+    color: #dbe6f5;
+  }
+
+  .audit-table tr:last-child td { border-bottom: none; }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 980px) {
+    .shell { grid-template-columns: 1fr; }
+    .ribbon { grid-template-columns: repeat(2, 1fr); }
+    .gates-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 580px) {
+    .gates-grid, .cet-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">EI</div>
+      <div>
+        <div class="brand-name">ELARIONIntelligence · SovereignGuard Pre-Execution Simulator</div>
+        <div class="brand-meta">
+          Interactive Enterprise Layer for OTAPEFI / PreCEFI · CAC Nigeria No. 9393154 ·
+          <a href="https://nibss-plc.com.ng/nibssdigest/" target="_blank" rel="noopener">NIBSS Digest Issue 02 (pp. 82–83)</a>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" onclick="runSimulation()">Replay Simulation</button>
+      <button type="button" class="btn btn-gold" id="downloadHtmlBtn">Download HTML</button>
+    </div>
+  </header>
+
+  <main class="shell">
+
+    <!-- LEFT: SCENARIO & LIVE LEVER CONTROLS -->
+    <aside class="card">
+      <div class="kicker">Step 1 · Choose Workflow</div>
+      <div class="card-h">Test a PreCEFI Inclusion Action</div>
+
+      <div class="preset-list">
+        <button type="button" class="preset-btn active" id="preset-clean" onclick="applyPreset('clean')">
+          <div class="preset-top">
+            <span class="preset-title">Authorized MSME Disbursement</span>
+            <span class="preset-tag tag-ok">PERMIT → CET</span>
+          </div>
+          <div class="preset-sub">NGN 185M · 420 verified women-led co-ops · sovereign domestic rail.</div>
+        </button>
+
+        <button type="button" class="preset-btn" id="preset-drift" onclick="applyPreset('drift')">
+          <div class="preset-top">
+            <span class="preset-title">Credentialed Drift / Offshore Relay</span>
+            <span class="preset-tag tag-deny">DENY → RECEIPT</span>
+          </div>
+          <div class="preset-sub">Valid partner API key, but offshore KYC relay + post-approval beneficiary edit.</div>
+        </button>
+
+        <button type="button" class="preset-btn" id="preset-treasury" onclick="applyPreset('treasury')">
+          <div class="preset-top">
+            <span class="preset-title">Urgent Unstaged Capital Wire</span>
+            <span class="preset-tag tag-deny">DENY → RECEIPT</span>
+          </div>
+          <div class="preset-sub">02:47 AM lump-sum NGN 2.3B request bypassing staged procurement mandate.</div>
+        </button>
+      </div>
+
+      <div class="toggle-group">
+        <div class="kicker">Step 2 · Inject / Clear Conditions</div>
+        <label class="toggle-row">
+          <span class="toggle-label">
+            Offshore Data / KYC Relay
+            <span class="toggle-hint">Routes citizen records outside Nigerian jurisdiction</span>
+          </span>
+          <input type="checkbox" id="chk-offshore" onchange="onManualToggle()" />
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-label">
+            Post-Approval Beneficiary Edit
+            <span class="toggle-hint">18 accounts altered after agency sign-off</span>
+          </span>
+          <input type="checkbox" id="chk-mutation" onchange="onManualToggle()" />
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-label">
+            After-Hours Lump-Sum Override
+            <span class="toggle-hint">02:47 AM urgent request outside policy window</span>
+          </span>
+          <input type="checkbox" id="chk-window" onchange="onManualToggle()" />
+        </label>
+      </div>
+
+      <button type="button" class="run-btn" onclick="runSimulation()">Run Pre-Execution Gate Check</button>
+
+      <div class="mini-context">
+        <strong>What you are encountering:</strong> SovereignGuard checks authority, mandate, coherence, and sovereign territory <em>before</em> the payment rail commits—then hands the verdict to an independent sealing layer to issue a signed <strong>CET</strong> or <strong>Denial Receipt</strong>.
+      </div>
+    </aside>
+
+    <!-- RIGHT: LIVE GATE PIPELINE + CET / WHY-LOG / AUDIT TABS -->
+    <section class="right-col">
+
+      <!-- Verdict Ribbon -->
+      <div class="ribbon">
+        <div>
+          <div class="rib-label">Final Decision</div>
+          <div class="rib-val ok" id="rib-decision">PERMIT</div>
+        </div>
+        <div>
+          <div class="rib-label">CET Issued</div>
+          <div class="rib-val ok" id="rib-cet">YES · BOUNDED</div>
+        </div>
+        <div>
+          <div class="rib-label">Blocking Gate</div>
+          <div class="rib-val gold" id="rib-gate">NONE (ALL PASS)</div>
+        </div>
+        <div>
+          <div class="rib-label">Value / Rail Status</div>
+          <div class="rib-val gold" id="rib-value">NGN 185,000,000</div>
+        </div>
+        <div>
+          <div class="rib-label">Rollback Needed</div>
+          <div class="rib-val ok" id="rib-rollback">NO · INTACT</div>
+        </div>
+      </div>
+
+      <!-- 4-Gate Animated Pipeline -->
+      <div class="gates-grid">
+        <div class="gate-box pass" id="gate-0">
+          <div class="gate-top">
+            <span class="gate-num">GATE 01</span>
+            <span class="gate-state st-pass" id="gst-0">PASS</span>
+          </div>
+          <div class="gate-name">Authority &amp; Mandate</div>
+          <div class="gate-note" id="gnote-0">Principal &amp; PreCEFI delegated mandate verified.</div>
+        </div>
+
+        <div class="gate-box pass" id="gate-1">
+          <div class="gate-top">
+            <span class="gate-num">GATE 02</span>
+            <span class="gate-state st-pass" id="gst-1">PASS</span>
+          </div>
+          <div class="gate-name">Purpose &amp; Policy Scope</div>
+          <div class="gate-note" id="gnote-1">Declared inclusion disbursement aligns with ceiling.</div>
+        </div>
+
+        <div class="gate-box pass" id="gate-2">
+          <div class="gate-top">
+            <span class="gate-num">GATE 03</span>
+            <span class="gate-state st-pass" id="gst-2">PASS</span>
+          </div>
+          <div class="gate-name">Contextual Coherence</div>
+          <div class="gate-note" id="gnote-2">Zero drift across handoffs, timing, and beneficiaries.</div>
+        </div>
+
+        <div class="gate-box pass" id="gate-3">
+          <div class="gate-top">
+            <span class="gate-num">GATE 04</span>
+            <span class="gate-state st-pass" id="gst-3">PASS</span>
+          </div>
+          <div class="gate-name">Sovereign Territory &amp; Seal</div>
+          <div class="gate-note" id="gnote-3">Domestic residency confirmed; CET sealed for rail.</div>
+        </div>
+      </div>
+
+      <!-- Output Inspector Card -->
+      <div class="card">
+        <div class="tabs-bar">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" id="tab-cet" onclick="switchTab('cet')">1. Constrained Execution Token (CET)</button>
+            <button type="button" class="tab-btn" id="tab-why" onclick="switchTab('why')">2. Why-Log (Policy Trail)</button>
+            <button type="button" class="tab-btn" id="tab-audit" onclick="switchTab('audit')">3. Replayable Audit Trail</button>
+          </div>
+          <button type="button" class="json-toggle" id="jsonToggleBtn" onclick="toggleRawJson()">View Raw CET JSON</button>
+        </div>
+
+        <!-- TAB 1: CET -->
+        <div id="pane-cet">
+          <div id="cet-structured">
+            <div class="cet-grid" id="cetGrid"></div>
+            <div class="cet-banner" id="cetBanner"></div>
+          </div>
+          <pre class="raw-json hidden" id="cetRawJson"></pre>
+        </div>
+
+        <!-- TAB 2: WHY-LOG -->
+        <div id="pane-why" class="hidden">
+          <div class="why-box" id="whyBox"></div>
+        </div>
+
+        <!-- TAB 3: AUDIT TRAIL -->
+        <div id="pane-audit" class="hidden">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th style="width: 17%;">Timestamp</th>
+                <th style="width: 18%;">Gate</th>
+                <th style="width: 11%;">Result</th>
+                <th style="width: 54%;">Governance Record Entry</th>
+              </tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+<script>
+  let activePreset = "clean";
+  let activeTab = "cet";
+  let showRawJson = false;
+  let simTimers = [];
+
+  const PRESETS = {
+    clean: {
+      workflowName: "PreCEFI_MSME_WomenCoop_Batch_2026_114",
+      amount: "NGN 185,000,000",
+      actor: "PreCEFI Implementing Agency · Delegated Signer #04",
+      mandate: "PRECEFI_INCLUSION_DISBURSEMENT_2026_v2",
+      rail: "ISO 20022 (pacs.008 / pacs.002) · Domestic Clearing",
+      offshore: false,
+      mutation: false,
+      window: false
+    },
+    drift: {
+      workflowName: "PreCEFI_PartnerAPI_Batch_2026_119",
+      amount: "NGN 410,000,000",
+      actor: "Partner Fintech API · Valid Credential Key #88",
+      mandate: "PRECEFI_INCLUSION_DISBURSEMENT_2026_v2",
+      rail: "ISO 20022 (pacs.008) · Held Prior to Release",
+      offshore: true,
+      mutation: true,
+      window: false
+    },
+    treasury: {
+      workflowName: "Emergency_Capital_Wire_2026_204",
+      amount: "NGN 2,300,000,000",
+      actor: "Executive Mandate Credential · After-Hours Trigger",
+      mandate: "STAGED_CAPITAL_PROCUREMENT_MANDATE_v3",
+      rail: "Interbank Settlement · Held Prior to Release",
+      offshore: true,
+      mutation: false,
+      window: true
+    }
+  };
+
+  function applyPreset(key) {
+    activePreset = key;
+    const p = PRESETS[key];
+    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+    const el = document.getElementById("preset-" + key);
+    if (el) el.classList.add("active");
+
+    document.getElementById("chk-offshore").checked = p.offshore;
+    document.getElementById("chk-mutation").checked = p.mutation;
+    document.getElementById("chk-window").checked = p.window;
+    runSimulation();
+  }
+
+  function onManualToggle() {
+    runSimulation();
+  }
+
+  function evaluateState() {
+    const p = PRESETS[activePreset];
+    const offshore = document.getElementById("chk-offshore").checked;
+    const mutation = document.getElementById("chk-mutation").checked;
+    const afterHours = document.getElementById("chk-window").checked;
+
+    const driftSignals = [];
+    if (mutation) driftSignals.push("18 beneficiary accounts modified 11 minutes after institutional sign-off without secondary approval.");
+    if (afterHours) driftSignals.push("02:47 AM lump-sum execution requested outside approved window and staged-disbursement policy baseline.");
+
+    const g1 = { pass: true, state: "PASS", note: "Principal verified in Authority Graph; active mandate confirmed." };
+    const g2 = { pass: true, state: "PASS", note: "Declared workflow purpose matches inclusion mandate scope." };
+
+    let g3, g4, verdict, blockingGate;
+
+    if (driftSignals.length > 0) {
+      g3 = { pass: false, state: "FAIL", note: driftSignals.length + " contextual drift signal(s) detected before commit." };
+      g4 = offshore
+        ? { pass: false, state: "FAIL", note: "Unauthorised offshore KYC/data relay blocked; Denial Receipt sealed." }
+        : { pass: false, state: "HALTED", note: "Execution stopped at Gate 03; Signed Denial Receipt issued." };
+      verdict = "DENY";
+      blockingGate = "03 — Contextual Coherence";
+    } else if (offshore) {
+      g3 = { pass: true, state: "PASS", note: "Workflow timing and beneficiary list match approved baseline." };
+      g4 = { pass: false, state: "FAIL", note: "Offshore data relay violates Nigerian sovereign residency rule." };
+      verdict = "DENY";
+      blockingGate = "04 — Sovereign Territory";
+    } else {
+      g3 = { pass: true, state: "PASS", note: "Zero drift across handoffs, timing, and beneficiary list." };
+      g4 = { pass: true, state: "PASS", note: "Nigerian residency verified; independent sealing layer issued CET." };
+      verdict = "PERMIT";
+      blockingGate = "NONE (ALL PASS)";
+    }
+
+    const now = "2026-12-11T10:14:22";
+    const isPermit = verdict === "PERMIT";
+
+    const cetObject = isPermit ? {
+      token_type: "CONSTRAINED_EXECUTION_TOKEN",
+      token_id: "CET-20261211-PRECEFI-114-A9F2",
+      token_issued: true,
+      verdict: "PERMIT",
+      workflow_id: p.workflowName,
+      authorised_principal: p.actor,
+      mandate_ref: p.mandate,
+      corridor_bounds: {
+        max_settlement_value: p.amount,
+        permitted_rail: "ISO 20022 pacs.008 (domestic clearing only)",
+        data_residency_lock: "NG-SOVEREIGN-ONLY",
+        ttl_seconds: 180,
+        single_use: true
+      },
+      separated_custody_seal: {
+        governance_verdict_hash: "sha256:9f4c82b1e7...a310d4",
+        sealing_custodian: "Independent Cryptographic Sealing Layer",
+        rail_verification_mode: "Deterministic signature + bound check"
+      },
+      rollback_required: false
+    } : {
+      token_type: "SIGNED_DENIAL_RECEIPT",
+      token_id: "CET-NULL-20261211-PRECEFI-DENY",
+      token_issued: false,
+      verdict: "DENY",
+      blocking_gate: blockingGate,
+      workflow_id: p.workflowName,
+      authorised_principal: p.actor,
+      protected_value: p.amount,
+      failure_grounds: [
+        ...(mutation ? ["POST_APPROVAL_BENEFICIARY_MUTATION"] : []),
+        ...(afterHours ? ["OUT_OF_WINDOW_LUMP_SUM_OVERRIDE"] : []),
+        ...(offshore ? ["SOVEREIGN_RESIDENCY_BREACH_OFFSHORE_RELAY"] : [])
+      ],
+      separated_custody_seal: {
+        denial_receipt_hash: "sha256:4d19e0c7f2...88ab12",
+        sealing_custodian: "Independent Cryptographic Sealing Layer",
+        escalation_target: "PreCEFI Digital Enablement · Accountable Owner"
+      },
+      rollback_required: false,
+      override_condition: "Human re-mandate + full pre-execution clearance required"
+    };
+
+    return { p, offshore, mutation, afterHours, driftSignals, gates: [g1, g2, g3, g4], verdict, isPermit, blockingGate, now, cetObject };
+  }
+
+  function renderResults(res) {
+    // Ribbon
+    const dEl = document.getElementById("rib-decision");
+    dEl.textContent = res.verdict;
+    dEl.className = "rib-val " + (res.isPermit ? "ok" : "deny");
+
+    const cEl = document.getElementById("rib-cet");
+    cEl.textContent = res.isPermit ? "YES · BOUNDED" : "NO · DENIAL SEALED";
+    cEl.className = "rib-val " + (res.isPermit ? "ok" : "deny");
+
+    document.getElementById("rib-gate").textContent = res.blockingGate;
+    document.getElementById("rib-value").textContent = res.isPermit ? res.p.amount + " CLEARED" : res.p.amount + " PROTECTED";
+    document.getElementById("rib-rollback").textContent = res.isPermit ? "NO · DETERMINISTIC" : "NO · NOTHING MOVED";
+
+    // CET Structured Cards
+    const cells = res.isPermit ? [
+      { k: "Token ID", v: res.cetObject.token_id, cls: "gold" },
+      { k: "Token Issued", v: "YES — Short-Lived Execution Corridor Open", cls: "ok" },
+      { k: "Mandate Scope", v: res.p.mandate },
+      { k: "Value Ceiling & TTL", v: res.p.amount + " · Expires in 180s (Single-Use)", cls: "ok" },
+      { k: "Sovereign Residency Lock", v: "NG-SOVEREIGN-ONLY · Verified", cls: "ok" },
+      { k: "Target Settlement Rail", v: res.p.rail },
+      { k: "Separated-Custody Seal", v: res.cetObject.separated_custody_seal.governance_verdict_hash, cls: "gold" },
+      { k: "Agency Sovereignty", v: "PreCEFI Policy Owner · Unchanged", cls: "ok" }
+    ] : [
+      { k: "Receipt ID", v: res.cetObject.token_id, cls: "deny" },
+      { k: "Token Issued", v: "NO — Execution Blocked Before Commit", cls: "deny" },
+      { k: "Blocking Gate", v: res.blockingGate, cls: "gold" },
+      { k: "Funds / Records Protected", v: res.p.amount + " · Zero Movement", cls: "ok" },
+      { k: "Integrity Status", v: "INTACT · No Rollback Required", cls: "ok" },
+      { k: "Failure Grounds", v: res.cetObject.failure_grounds.join(" · "), cls: "deny" },
+      { k: "Denial Seal Hash", v: res.cetObject.separated_custody_seal.denial_receipt_hash, cls: "gold" },
+      { k: "Override Condition", v: "Human re-mandate + full clearance required" }
+    ];
+
+    document.getElementById("cetGrid").innerHTML = cells.map((c) =>
+      '<div class="cet-cell"><div class="cet-k">' + c.k + '</div><div class="cet-v ' + (c.cls || "") + '">' + c.v + '</div></div>'
+    ).join("");
+
+    document.getElementById("cetBanner").innerHTML = res.isPermit
+      ? "<strong>How the CET works on the rail:</strong> The downstream payment or agency system does not re-run AI governance logic. It deterministically verifies the separated-custody signature, enforces the NGN ceiling and 180-second TTL inside the CET, and executes settlement."
+      : "<strong>Why no rollback is needed:</strong> Because execution stopped at the commit boundary, no CET was minted, no funds moved, and no offshore data leaked. The agent cannot retry or self-authorise; the signed Denial Receipt escalates straight to the accountable institutional owner.";
+
+    document.getElementById("cetRawJson").textContent = JSON.stringify(res.cetObject, null, 2);
+
+    // Why-Log
+    const whyHtml = [];
+    whyHtml.push(
+      '<div class="why-verdict ' + (res.isPermit ? "ok" : "deny") + '">' +
+      (res.isPermit
+        ? "PERMIT — All four pre-execution gates cleared. Constrained Execution Token issued for deterministic execution on domestic ISO 20022 clearing rails."
+        : "DENY — Execution halted prior to commit at " + res.blockingGate + ". Credentials alone were insufficient to override sovereign residency or contextual coherence boundaries.") +
+      '</div>'
+    );
+
+    whyHtml.push('<div class="why-row"><span class="why-tag ok">GATE 01 · PASS</span><span>' + res.p.actor + ' confirmed in Authority Graph under ' + res.p.mandate + '.</span></div>');
+    whyHtml.push('<div class="why-row"><span class="why-tag ok">GATE 02 · PASS</span><span>Stated action aligns with declared financial-inclusion purpose at surface level.</span></div>');
+
+    if (res.driftSignals.length > 0) {
+      whyHtml.push('<div class="why-row"><span class="why-tag deny">GATE 03 · FAIL</span><span>' + res.driftSignals.join(" ") + '</span></div>');
+    } else {
+      whyHtml.push('<div class="why-row"><span class="why-tag ok">GATE 03 · PASS</span><span>No contextual drift detected across approval state, timing window, or beneficiary records.</span></div>');
+    }
+
+    if (res.offshore) {
+      whyHtml.push('<div class="why-row"><span class="why-tag deny">GATE 04 · FAIL</span><span>Unapproved offshore KYC/data relay detected — violates sovereign Nigerian local-processing boundary. Signed Denial Receipt issued.</span></div>');
+    } else if (!res.isPermit) {
+      whyHtml.push('<div class="why-row"><span class="why-tag skip">GATE 04 · HALT</span><span>Commit seam blocked execution following Gate 03 failure. Signed Denial Receipt emitted to PreCEFI Digital Enablement.</span></div>');
+    } else {
+      whyHtml.push('<div class="why-row"><span class="why-tag ok">GATE 04 · PASS</span><span>Domestic sovereign residency verified. Independent sealing layer minted signed CET (' + res.cetObject.token_id + ').</span></div>');
+    }
+
+    document.getElementById("whyBox").innerHTML = whyHtml.join("");
+
+    // Audit Trail
+    const auditRows = [
+      { t: res.now + ".004Z", g: "INTAKE", r: "INIT", cls: "gold", m: "SovereignGuard invoked for " + res.p.workflowName + " (" + res.p.amount + "). Execution held pending gate resolution." },
+      { t: res.now + ".031Z", g: "01_AUTHORITY", r: "PASS", cls: "ok", m: res.p.actor + " verified against active mandate " + res.p.mandate + "." },
+      { t: res.now + ".068Z", g: "02_PURPOSE", r: "PASS", cls: "ok", m: "Declared disbursement purpose aligns with policy catalogue." },
+      { t: res.now + ".119Z", g: "03_COHERENCE", r: res.gates[2].state, cls: res.gates[2].pass ? "ok" : "deny", m: res.gates[2].note },
+      { t: res.now + ".164Z", g: "04_TERRITORY", r: res.gates[3].state, cls: res.gates[3].pass ? "ok" : "deny", m: res.gates[3].note },
+      { t: res.now + ".192Z", g: "COMMIT_SEAM", r: res.verdict, cls: res.isPermit ? "ok" : "deny", m: res.isPermit ? "Signed CET (" + res.cetObject.token_id + ") handed to downstream ISO 20022 rail." : "Signed Denial Receipt (" + res.cetObject.token_id + ") sealed; zero funds moved; escalated to owner." }
+    ];
+
+    document.getElementById("auditBody").innerHTML = auditRows.map((row) =>
+      '<tr><td>' + row.t + '</td><td>' + row.g + '</td><td style="font-weight:800;color:' +
+      (row.cls === "ok" ? "#34d399" : row.cls === "deny" ? "#f87171" : "#d4a644") +
+      '">' + row.r + '</td><td>' + row.m + '</td></tr>'
+    ).join("");
+  }
+
+  function runSimulation() {
+    simTimers.forEach((t) => clearTimeout(t));
+    simTimers = [];
+
+    const res = evaluateState();
+
+    // Reset gates to running animation
+    for (let i = 0; i < 4; i++) {
+      const box = document.getElementById("gate-" + i);
+      const st = document.getElementById("gst-" + i);
+      box.className = "gate-box";
+      st.className = "gate-state st-run";
+      st.textContent = "WAIT";
+    }
+
+    res.gates.forEach((g, i) => {
+      const t = setTimeout(() => {
+        const box = document.getElementById("gate-" + i);
+        const st = document.getElementById("gst-" + i);
+        const note = document.getElementById("gnote-" + i);
+
+        if (g.state === "PASS") {
+          box.className = "gate-box pass";
+          st.className = "gate-state st-pass";
+        } else if (g.state === "FAIL") {
+          box.className = "gate-box fail";
+          st.className = "gate-state st-fail";
+        } else {
+          box.className = "gate-box skip";
+          st.className = "gate-state st-skip";
+        }
+        st.textContent = g.state;
+        note.textContent = g.note;
+
+        if (i === 3) {
+          renderResults(res);
+        }
+      }, 140 * (i + 1));
+      simTimers.push(t);
+    });
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    ["cet", "why", "audit"].forEach((k) => {
+      document.getElementById("tab-" + k).classList.toggle("active", k === tab);
+      document.getElementById("pane-" + k).classList.toggle("hidden", k !== tab);
+    });
+    document.getElementById("jsonToggleBtn").classList.toggle("hidden", tab !== "cet");
+  }
+
+  function toggleRawJson() {
+    showRawJson = !showRawJson;
+    document.getElementById("cet-structured").classList.toggle("hidden", showRawJson);
+    document.getElementById("cetRawJson").classList.toggle("hidden", !showRawJson);
+    document.getElementById("jsonToggleBtn").textContent = showRawJson ? "View Structured CET" : "View Raw CET JSON";
+  }
+
+  document.getElementById("downloadHtmlBtn").addEventListener("click", function () {
+    const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ELARIONIntelligence-OTAPEFI-CET-Simulator.html";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  // Initial instant render so it's immediately populated on load
+  (function init() {
+    const res = evaluateState();
+    res.gates.forEach((g, i) => {
+      document.getElementById("gate-" + i).className = "gate-box pass";
+      document.getElementById("gst-" + i).className = "gate-state st-pass";
+      document.getElementById("gst-" + i).textContent = g.state;
+      document.getElementById("gnote-" + i).textContent = g.note;
+    });
+    renderResults(res);
+  })();
+</script>
+</body>
+</html>
